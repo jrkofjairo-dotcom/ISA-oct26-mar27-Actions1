@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integración de Sistemas y Arquitecturas — Jairo Achig</title>
+  <style>
+    :root {
+      --bg-1: #4e54c8;
+      --bg-2: #8f94fb;
+      --bg-3: #2b2d6e;
+      --glass: rgba(255, 255, 255, 0.14);
+      --glass-strong: rgba(255, 255, 255, 0.22);
+      --border: rgba(255, 255, 255, 0.28);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.78);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background: linear-gradient(-45deg, var(--bg-3), var(--bg-1), #6a6fd6, var(--bg-2));
+      background-size: 300% 300%;
+      animation: gradientFlow 14s ease infinite;
+      padding: 2rem 1rem 3.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(30, 32, 70, 0.42);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    header {
+      text-align: center;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    header p strong {
+      color: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.35rem;
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      background: var(--glass-strong);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .card .icon {
+      font-size: 1.6rem;
+      margin-bottom: 0.55rem;
+      display: inline-block;
+    }
+
+    .card .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+      font-weight: 700;
+    }
+
+    .card .value {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .section {
+      background: rgba(20, 22, 52, 0.42);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.4rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge.ok { background: rgba(34, 197, 94, 0.22); border: 1px solid rgba(34, 197, 94, 0.6); color: #bbf7d0; }
+    .badge.warn { background: rgba(245, 158, 11, 0.22); border: 1px solid rgba(245, 158, 11, 0.6); color: #fde68a; }
+    .badge.err { background: rgba(239, 68, 68, 0.28); border: 1px solid rgba(239, 68, 68, 0.7); color: #fecaca; }
+
+    /* Pipeline interactivo */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .step {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .step.active {
+      border-color: #fde68a;
+      background: rgba(245, 158, 11, 0.22);
+      transform: scale(1.03);
+    }
+
+    .step.done {
+      border-color: #86efac;
+      background: rgba(34, 197, 94, 0.22);
+    }
+
+    .step .step-num {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .step .step-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    .step-detail {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      min-height: 54px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 0.65rem 1.15rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); opacity: 0.95; }
+    button:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid var(--border);
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .checklist input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #22c55e;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #16a34a;
+      color: #fff;
+      padding: 0.7rem 1.1rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>🎓 Integración de Sistemas y Arquitecturas</h1>
+      <p>Alumno: <strong>Jairo Achig</strong> &nbsp;|&nbsp; Práctica CI/CD con GitHub Actions &amp; AWS EC2</p>
+    </header>
+
+    <!-- Datos del Alumno y Asignatura (sin fecha) -->
+    <section class="grid-2">
+      <div class="card">
+        <span class="icon">👨‍💻</span>
+        <div class="label">Alumno</div>
+        <div class="value">Jairo Achig</div>
+      </div>
+      <div class="card">
+        <span class="icon">📚</span>
+        <div class="label">Asignatura</div>
+        <div class="value">Integración de Sistemas y Arquitecturas</div>
+      </div>
+    </section>
+
+    <!-- Información de la Instancia AWS EC2 -->
+    <section class="section">
+      <div class="section-header">
+        <div class="section-title">☁️ Información de la Instancia AWS</div>
+        <span id="ec2Badge" class="badge err">⚠ No es EC2</span>
+      </div>
+      <div class="grid-2" style="margin-bottom: 0;">
+        <div class="card">
+          <span class="icon">💻</span>
+          <div class="label">Hostname</div>
+          <div id="hostnameVal" class="value">No disponible</div>
+        </div>
+        <div class="card">
+          <span class="icon">🆔</span>
+          <div class="label">Instance ID</div>
+          <div id="instanceVal" class="value">No disponible</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulador Interactivo de Pipeline CI/CD -->
+    <section class="section">
+      <div class="section-header">
+        <div class="section-title">⚙️ Pipeline CI/CD (GitHub Actions → EC2)</div>
+        <span id="pipelineBadge" class="badge warn">En espera</span>
+      </div>
+
+      <div class="pipeline" id="pipeline">
+        <div class="step" data-step="0" onclick="selectStep(0)">
+          <div class="step-num">PASO 1</div>
+          <div class="step-name">git push</div>
+        </div>
+        <div class="step" data-step="1" onclick="selectStep(1)">
+          <div class="step-num">PASO 2</div>
+          <div class="step-name">GitHub Runner</div>
+        </div>
+        <div class="step" data-step="2" onclick="selectStep(2)">
+          <div class="step-num">PASO 3</div>
+          <div class="step-name">Conexión SSH</div>
+        </div>
+        <div class="step" data-step="3" onclick="selectStep(3)">
+          <div class="step-num">PASO 4</div>
+          <div class="step-name">Deploy en EC2</div>
+        </div>
+      </div>
+
+      <div id="stepDetail" class="step-detail">
+        Haz clic en cualquier paso o presiona <strong>"Simular Despliegue"</strong> para visualizar el flujo automático de CI/CD.
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="runPipeline()">▶ Simular Despliegue</button>
+        <button class="btn-secondary" onclick="toggleEc2Mode()">🔄 Alternar vista EC2</button>
+        <button class="btn-secondary" onclick="copyWorkflow()">📋 Copiar deploy.yml</button>
+      </div>
+    </section>
+
+    <!-- Checklist de verificación -->
+    <section class="section" style="margin-bottom: 0;">
+      <div class="section-header">
+        <div class="section-title">✅ Checklist de la Práctica</div>
+        <span id="progressBadge" class="badge ok">0 / 4 completados</span>
+      </div>
+      <ul class="checklist">
+        <li>
+          <label><input type="checkbox" onchange="updateProgress()" /> Repositorio creado en GitHub con <code>index.html</code></label>
+        </li>
+        <li>
+          <label><input type="checkbox" onchange="updateProgress()" /> Secrets configurados: <code>EC2_HOST</code>, <code>EC2_USER</code> y <code>EC2_SSH_KEY</code></label>
+        </li>
+        <li>
+          <label><input type="checkbox" onchange="updateProgress()" /> Archivo <code>.github/workflows/deploy.yml</code> con indentación de 2 espacios</label>
+        </li>
+        <li>
+          <label><input type="checkbox" onchange="updateProgress()" /> Puerto HTTP (80) habilitado en el Security Group de la instancia EC2</label>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      Desarrollado para la práctica de Integración Continua y Despliegue Continuo (CI/CD) — Jairo Achig
+    </footer>
+  </main>
+
+  <div id="toast" class="toast">Mensaje</div>
+
+  <script>
+    const stepDescriptions = [
+      "1️⃣ Al hacer git push a la rama main, GitHub detecta el evento 'on: push' y dispara automáticamente el workflow.",
+      "2️⃣ Se inicia un runner ubuntu-latest en GitHub Actions que descarga el código usando actions/checkout@v4.",
+      "3️⃣ El workflow se autentica de forma segura contra la instancia EC2 usando los Secrets EC2_HOST, EC2_USER y EC2_SSH_KEY.",
+      "4️⃣ Se copia index.html al directorio web (/var/www/html/) de Apache/Nginx y la página queda publicada en vivo."
+    ];
+
+    let simulatedEc2 = false;
+    let isRunning = false;
+
+    function detectHost() {
+      const host = window.location.hostname;
+      const isLocal = !host || host === "localhost" || host === "127.0.0.1" || window.location.protocol === "file:";
+      const badge = document.getElementById("ec2Badge");
+      const hVal = document.getElementById("hostnameVal");
+      const iVal = document.getElementById("instanceVal");
+
+      if (!isLocal || simulatedEc2) {
+        badge.className = "badge ok";
+        badge.textContent = "✓ Ejecutándose en EC2";
+        hVal.textContent = simulatedEc2 ? "ec2-demo.us-east-1.compute.amazonaws.com" : host;
+        iVal.textContent = simulatedEc2 ? "i-0a1b2c3d4e5f67890" : "Instancia activa";
+      } else {
+        badge.className = "badge err";
+        badge.textContent = "⚠ No es EC2";
+        hVal.textContent = "No disponible";
+        iVal.textContent = "No disponible";
+      }
+    }
+
+    function toggleEc2Mode() {
+      simulatedEc2 = !simulatedEc2;
+      detectHost();
+      showToast(simulatedEc2 ? "Modo vista EC2 activado" : "Modo detección real activado");
+    }
+
+    function selectStep(index) {
+      const steps = document.querySelectorAll(".step");
+      steps.forEach((s, i) => {
+        s.classList.remove("active");
+        if (i === index) s.classList.add("active");
+      });
+      document.getElementById("stepDetail").textContent = stepDescriptions[index];
+    }
+
+    function runPipeline() {
+      if (isRunning) return;
+      isRunning = true;
+      const steps = document.querySelectorAll(".step");
+      const badge = document.getElementById("pipelineBadge");
+      steps.forEach(s => s.classList.remove("active", "done"));
+      badge.className = "badge warn";
+      badge.textContent = "Desplegando...";
+
+      let current = 0;
+      const timer = setInterval(() => {
+        if (current > 0) {
+          steps[current - 1].classList.remove("active");
+          steps[current - 1].classList.add("done");
+        }
+        if (current < steps.length) {
+          steps[current].classList.add("active");
+          document.getElementById("stepDetail").textContent = stepDescriptions[current];
+          current++;
+        } else {
+          clearInterval(timer);
+          badge.className = "badge ok";
+          badge.textContent = "✓ Despliegue exitoso";
+          showToast("¡Pipeline CI/CD completado!");
+          isRunning = false;
+        }
+      }, 900);
+    }
+
+    function updateProgress() {
+      const boxes = document.querySelectorAll(".checklist input[type='checkbox']");
+      const done = Array.from(boxes).filter(b => b.checked).length;
+      document.getElementById("progressBadge").textContent = `${done} / ${boxes.length} completados`;
+    }
+
+    function copyWorkflow() {
+      const yml = `name: Deploy to AWS EC2
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Copiar index.html a EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: \${{ secrets.EC2_HOST }}
+          username: \${{ secrets.EC2_USER }}
+          key: \${{ secrets.EC2_SSH_KEY }}
+          source: "index.html"
+          target: "/var/www/html/"`;
+
+      navigator.clipboard.writeText(yml)
+        .then(() => showToast("deploy.yml copiado al portapapeles"))
+        .catch(() => showToast("No se pudo copiar automáticamente"));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    detectHost();
+  </script>
+</body>
+</html>
